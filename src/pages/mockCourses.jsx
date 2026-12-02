@@ -46,7 +46,7 @@ export const initialCourses = [
     id: "CS305",
     code: "CS 305",
     title: "Algorithms",
-    instructor: "Dr. Tarek",
+    instructor: "Dr.Rasha",
     department: "Computer Science",
     description:
       "Covers algorithm design paradigms, sorting, graph algorithms, dynamic programming, and time/space complexity analysis.",
