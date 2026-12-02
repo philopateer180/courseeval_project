@@ -14,9 +14,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json({ limit: "10mb" }));
 
-// --- AUTH ROUTES ---
 
-// Register
 app.post("/api/auth/register", async (req, res) => {
   try {
     const { fullName, studentId, email, department, role, password } = req.body;
@@ -65,8 +63,6 @@ app.post("/api/auth/register", async (req, res) => {
       .json({ message: "Server error during registration." });
   }
 });
-
-// Login
 app.post("/api/auth/login", async (req, res) => {
   try {
     const { email, password } = req.body;
@@ -96,7 +92,7 @@ app.post("/api/auth/login", async (req, res) => {
   }
 });
 
-// Update Profile
+
 app.patch("/api/auth/profile", async (req, res) => {
   try {
     const { userId, email, fullName, studentId, department, role } = req.body;
@@ -139,7 +135,7 @@ app.patch("/api/auth/profile", async (req, res) => {
   }
 });
 
-// --- COURSE & REVIEW ROUTES ---
+
 
 app.get("/api/courses", async (req, res) => {
   try {
