@@ -40,6 +40,7 @@ export default function ReviewsSection({ reviews, onAddReview }) {
             <option value={1}>1 - Poor</option>
           </select>
         </div>
+        
 
         <div className="form-group">
           <label>Comment</label>
