@@ -76,4 +76,5 @@ export default function CourseDetails({ courses, onAddReview, queue, onToggleQue
         />
       </div>
     </div>
-  );}
+  );
+}
