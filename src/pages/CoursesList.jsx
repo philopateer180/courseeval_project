@@ -29,14 +29,24 @@ export default function CoursesList({
   });
 
   const handleDelete = (course) => {
+    const cid = course._id || course.id;
     if (window.confirm(`Delete "${course.code} - ${course.title}"?`)) {
-      onDeleteCourse(course.id);
+      onDeleteCourse(cid);
     }
   };
 
   return (
     <div style={{ maxWidth: "1040px", margin: "2.5rem auto", padding: "0 1rem" }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "1rem", flexWrap: "wrap", marginBottom: "1.25rem" }}>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "center",
+          gap: "1rem",
+          flexWrap: "wrap",
+          marginBottom: "1.25rem",
+        }}
+      >
         <div>
           <h2 style={{ fontSize: "1.75rem" }}>Courses</h2>
           <p className="subtitle" style={{ marginBottom: 0 }}>
@@ -69,39 +79,71 @@ export default function CoursesList({
           <p className="subtitle" style={{ marginBottom: 0 }}>No courses found.</p>
         </div>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "1.25rem" }}>
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))",
+            gap: "1.25rem",
+          }}
+        >
           {filtered.map((course) => {
+            const cid = course._id || course.id;
             const avg =
-              course.reviews.length > 0
-                ? (course.reviews.reduce((s, r) => s + r.rating, 0) / course.reviews.length).toFixed(1)
+              course.reviews?.length > 0
+                ? (
+                    course.reviews.reduce((s, r) => s + r.rating, 0) /
+                    course.reviews.length
+                  ).toFixed(1)
                 : "New";
-            const inQueue = queue.some((item) => item.id === course.id);
-            const isNewlyAdded = !["CS309", "CS307", "CS305", "CS302", "CS304"].includes(course.id);
+            const inQueue = queue.some((item) => (item._id || item.id) === cid);
 
             return (
-              <div key={course.id} className="auth-container" style={{ maxWidth: "100%", margin: 0, padding: "1.4rem", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+              <div
+                key={cid}
+                className="auth-container"
+                style={{
+                  maxWidth: "100%",
+                  margin: 0,
+                  padding: "1.4rem",
+                  display: "flex",
+                  flexDirection: "column",
+                  justifyContent: "space-between",
+                }}
+              >
                 <div>
                   <img
                     src={course.image}
                     alt={course.title}
-                    style={{ width: "100%", height: "155px", objectFit: "cover", borderRadius: "14px", marginBottom: "0.9rem" }}
+                    style={{
+                      width: "100%",
+                      height: "155px",
+                      objectFit: "cover",
+                      borderRadius: "14px",
+                      marginBottom: "0.9rem",
+                    }}
                   />
 
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.4rem" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "0.4rem",
+                    }}
+                  >
                     <div>
-                      <span className="badge" style={{ marginTop: 0 }}>{course.code}</span>
-                      {isNewlyAdded && (
-                        <span className="badge" style={{ marginTop: 0, marginLeft: "0.4rem" }}>
-                          Added
-                        </span>
-                      )}
+                      <span className="badge" style={{ marginTop: 0 }}>
+                        {course.code}
+                      </span>
                     </div>
                     <span style={{ fontSize: "0.88rem", color: "#fbbf24" }}>
-                      ★ {avg} ({course.reviews.length})
+                      ★ {avg} ({course.reviews?.length || 0})
                     </span>
                   </div>
 
-                  <h3 style={{ fontSize: "1.15rem", marginBottom: "0.25rem" }}>{course.title}</h3>
+                  <h3 style={{ fontSize: "1.15rem", marginBottom: "0.25rem" }}>
+                    {course.title}
+                  </h3>
                   <p className="subtitle" style={{ marginBottom: "0.6rem", fontSize: "0.85rem" }}>
                     {course.instructor} • {course.department}
                   </p>
@@ -111,7 +153,7 @@ export default function CoursesList({
                 </div>
 
                 <div>
-                  <Link to={`/courses/${course.id}`} className="btn" style={{ marginTop: 0 }}>
+                  <Link to={`/courses/${cid}`} className="btn" style={{ marginTop: 0 }}>
                     View &amp; Review
                   </Link>
 
@@ -127,7 +169,14 @@ export default function CoursesList({
                     {inQueue ? "Saved in Queue ✓" : "Add to Queue"}
                   </button>
 
-                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0.6rem", marginTop: "0.5rem" }}>
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns: "1fr 1fr",
+                      gap: "0.6rem",
+                      marginTop: "0.5rem",
+                    }}
+                  >
                     <button
                       onClick={() => {
                         setEditingCourse(course);
