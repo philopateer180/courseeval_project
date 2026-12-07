@@ -3,13 +3,13 @@ import { useNavigate, Link } from "react-router-dom";
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
-export default function Register({ onRegister }) {
+export default function Register({ onRegister, onLogin }) {
   const navigate = useNavigate();
   const [form, setForm] = useState({
     fullName: "",
     studentId: "",
     email: "",
-    department: "",
+    department: "Computer Science",
     role: "Student",
     password: "",
   });
@@ -22,16 +22,16 @@ export default function Register({ onRegister }) {
 
     if (name === "studentId") {
       const digitsOnly = value.replace(/\D/g, "").slice(0, 7);
-      setForm({ ...form, studentId: digitsOnly });
+      setForm((prev) => ({ ...prev, studentId: digitsOnly }));
       return;
     }
 
-    setForm({ ...form, [name]: value });
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.fullName || !form.email || !form.password) {
+    if (!form.fullName.trim() || !form.email.trim() || !form.password) {
       setError("Please fill in all required fields.");
       return;
     }
@@ -42,10 +42,18 @@ export default function Register({ onRegister }) {
 
     setSubmitting(true);
     try {
+      const payload = {
+        ...form,
+        fullName: form.fullName.trim(),
+        studentId: form.studentId.trim(),
+        email: form.email.trim(),
+        department: (form.department || "Computer Science").trim(),
+      };
+
       const res = await fetch(`${API_URL}/api/auth/register`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
 
@@ -54,8 +62,21 @@ export default function Register({ onRegister }) {
         return;
       }
 
-      if (onRegister) onRegister(data.user);
-      navigate("/login");
+      const normalizedUser = data.user
+        ? {
+            ...data.user,
+            id: data.user._id || data.user.id,
+            _id: data.user._id || data.user.id,
+          }
+        : null;
+
+      if (normalizedUser) {
+        localStorage.setItem("cf_current_user", JSON.stringify(normalizedUser));
+        if (onRegister) onRegister(normalizedUser);
+        if (onLogin) onLogin(normalizedUser);
+      }
+
+      navigate("/courses", { replace: true });
     } catch {
       setError("Unable to reach the server.");
     } finally {
