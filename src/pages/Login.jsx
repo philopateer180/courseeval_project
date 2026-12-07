@@ -19,26 +19,43 @@ export default function Login({ onLogin }) {
     }
   }, [location.state]);
 
+  const handleStudentIdChange = (e) => {
+    if (error) setError("");
+    const digitsOnly = e.target.value.replace(/\D/g, "").slice(0, 7);
+    setStudentId(digitsOnly);
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (error) setError("");
+
+    if (!email.trim() || !password) {
+      setError("Please enter your email and password.");
+      return;
+    }
+
     setSubmitting(true);
 
     try {
       const res = await fetch(`${API_URL}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ studentId, email, password }),
+        body: JSON.stringify({
+          studentId: studentId.trim(),
+          email: email.trim(),
+          password,
+        }),
       });
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || "Invalid Student ID, email, or password.");
+        setError(data.message || "Invalid University ID, email, or password.");
         return;
       }
 
-      localStorage.setItem("cf_current_user", JSON.stringify(data.user));
-      if (onLogin) onLogin(data.user);
+      const normalizedUser = { ...data.user, id: data.user._id || data.user.id };
+      localStorage.setItem("cf_current_user", JSON.stringify(normalizedUser));
+      if (onLogin) onLogin(normalizedUser);
 
       const redirectTo = location.state?.from || "/profile";
       navigate(redirectTo, { replace: true });
@@ -61,9 +78,11 @@ export default function Login({ onLogin }) {
           <label>University ID</label>
           <input
             type="text"
+            inputMode="numeric"
+            maxLength={7}
             placeholder="Enter your University ID"
             value={studentId}
-            onChange={(e) => setStudentId(e.target.value)}
+            onChange={handleStudentIdChange}
           />
         </div>
         <div className="form-group">
@@ -72,7 +91,10 @@ export default function Login({ onLogin }) {
             type="email"
             placeholder="you@university.edu"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              if (error) setError("");
+              setEmail(e.target.value);
+            }}
           />
         </div>
 
@@ -82,7 +104,10 @@ export default function Login({ onLogin }) {
             type="password"
             placeholder="Enter your Password"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => {
+              if (error) setError("");
+              setPassword(e.target.value);
+            }}
           />
         </div>
 
