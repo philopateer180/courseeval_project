@@ -17,6 +17,7 @@ export default function CoursesList({
   const [modalOpen, setModalOpen] = useState(false);
   const [editingCourse, setEditingCourse] = useState(null);
 
+  const isCoordinator = currentUser?.role === "Coordinator";
   const departments = [...new Set(courses.map((c) => c.department).filter(Boolean))];
 
   const filtered = courses.filter((course) => {
@@ -29,6 +30,7 @@ export default function CoursesList({
   });
 
   const handleDelete = (course) => {
+    if (!isCoordinator) return;
     const cid = course._id || course.id;
     if (window.confirm(`Delete "${course.code} - ${course.title}"?`)) {
       onDeleteCourse(cid);
@@ -50,20 +52,24 @@ export default function CoursesList({
         <div>
           <h2 style={{ fontSize: "1.75rem" }}>Courses</h2>
           <p className="subtitle" style={{ marginBottom: 0 }}>
-            Browse courses, manage items, or add courses to your evaluation queue
+            {isCoordinator
+              ? "Manage courses or add courses to your evaluation queue"
+              : "Browse courses or add courses to your evaluation queue"}
           </p>
         </div>
 
-        <button
-          onClick={() => {
-            setEditingCourse(null);
-            setModalOpen(true);
-          }}
-          className="btn"
-          style={{ width: "auto", padding: "0.7rem 1.35rem", marginTop: 0 }}
-        >
-          + Add Course
-        </button>
+        {isCoordinator && (
+          <button
+            onClick={() => {
+              setEditingCourse(null);
+              setModalOpen(true);
+            }}
+            className="btn"
+            style={{ width: "auto", padding: "0.7rem 1.35rem", marginTop: 0 }}
+          >
+            + Add Course
+          </button>
+        )}
       </div>
 
       <SearchBar
@@ -169,37 +175,39 @@ export default function CoursesList({
                     {inQueue ? "Saved in Queue ✓" : "Add to Queue"}
                   </button>
 
-                  <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "1fr 1fr",
-                      gap: "0.6rem",
-                      marginTop: "0.5rem",
-                    }}
-                  >
-                    <button
-                      onClick={() => {
-                        setEditingCourse(course);
-                        setModalOpen(true);
-                      }}
-                      className="btn"
+                  {isCoordinator && (
+                    <div
                       style={{
-                        marginTop: 0,
-                        background: "var(--input-bg)",
-                        border: "1px solid var(--glass-border)",
-                        boxShadow: "none",
+                        display: "grid",
+                        gridTemplateColumns: "1fr 1fr",
+                        gap: "0.6rem",
+                        marginTop: "0.5rem",
                       }}
                     >
-                      Edit
-                    </button>
-                    <button
-                      onClick={() => handleDelete(course)}
-                      className="btn btn-danger"
-                      style={{ marginTop: 0 }}
-                    >
-                      Delete
-                    </button>
-                  </div>
+                      <button
+                        onClick={() => {
+                          setEditingCourse(course);
+                          setModalOpen(true);
+                        }}
+                        className="btn"
+                        style={{
+                          marginTop: 0,
+                          background: "var(--input-bg)",
+                          border: "1px solid var(--glass-border)",
+                          boxShadow: "none",
+                        }}
+                      >
+                        Edit
+                      </button>
+                      <button
+                        onClick={() => handleDelete(course)}
+                        className="btn btn-danger"
+                        style={{ marginTop: 0 }}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             );
@@ -207,13 +215,15 @@ export default function CoursesList({
         </div>
       )}
 
-      <CourseFormModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        onSave={editingCourse ? onUpdateCourse : onAddCourse}
-        editingCourse={editingCourse}
-        defaultDept={currentUser?.department}
-      />
+      {isCoordinator && (
+        <CourseFormModal
+          isOpen={modalOpen}
+          onClose={() => setModalOpen(false)}
+          onSave={editingCourse ? onUpdateCourse : onAddCourse}
+          editingCourse={editingCourse}
+          defaultDept={currentUser?.department}
+        />
+      )}
     </div>
   );
 }
