@@ -89,7 +89,7 @@ export default function Profile({ user, onUpdateUser, onLogout }) {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          id: user._id,
+          id: user._id || user.id,
           email: user.email,
           ...form,
         }),
@@ -101,8 +101,13 @@ export default function Profile({ user, onUpdateUser, onLogout }) {
         return;
       }
 
-      localStorage.setItem("cf_current_user", JSON.stringify(data.user));
-      if (onUpdateUser) onUpdateUser(data.user);
+      const normalized = {
+        ...data.user,
+        id: data.user._id || data.user.id,
+        _id: data.user._id || data.user.id,
+      };
+      localStorage.setItem("cf_current_user", JSON.stringify(normalized));
+      if (onUpdateUser) onUpdateUser(normalized);
       setMessage("Profile updated.");
       setEditing(false);
     } catch {
