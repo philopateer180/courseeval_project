@@ -1,8 +1,16 @@
 import { useParams, Link } from "react-router-dom";
 import ReviewsSection from "./ReviewsSection";
 
-export default function CourseDetails({ courses, onAddReview, queue, onToggleQueue }) {
+export default function CourseDetails({
+  courses,
+  onAddReview,
+  queue,
+  onToggleQueue,
+  user,
+  currentUser,
+}) {
   const { id } = useParams();
+  const activeUser = user || currentUser;
   const course = courses.find((c) => (c._id || c.id) === id);
 
   if (!course) {
@@ -73,6 +81,8 @@ export default function CourseDetails({ courses, onAddReview, queue, onToggleQue
         <ReviewsSection
           reviews={course.reviews || []}
           onAddReview={(review) => onAddReview(cid, review)}
+          user={activeUser}
+          currentUser={activeUser}
         />
       </div>
     </div>
