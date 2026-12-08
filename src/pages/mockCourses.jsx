@@ -8,7 +8,7 @@ export const initialCourses = [
     description:
       "Covers SDLC, UML modeling, requirements engineering, and full-stack system architecture.",
     image:
-      "src/pages/images/0d93dd3ab09bec5e1d6205ce458d9d78.jpg",
+      "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&q=80",
     reviews: [
       {
         id: 1,
@@ -32,7 +32,8 @@ export const initialCourses = [
     department: "Information Systems",
     description:
       "Relational modeling, SQL optimization, transactions, and NoSQL document stores.",
-    image: "src/pages/images/image.png",
+    image:
+      "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=600&q=80",
     reviews: [
       {
         id: 3,
@@ -51,12 +52,13 @@ export const initialCourses = [
     description:
       "Covers algorithm design paradigms, sorting, graph algorithms, dynamic programming, and time/space complexity analysis.",
     image:
-      "src/pages/images/eec760a895f12cbf914f67af30e0a59a.jpg",
+      "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&q=80",
     reviews: [
       {
         id: 4,
         rating: 4,
-        comment: "Strong coverage of sorting and recursion. Adding a few more step-by-step walkthroughs for dynamic programming would make it even better.",
+        comment:
+          "Strong coverage of sorting and recursion. Adding a few more step-by-step walkthroughs for dynamic programming would make it even better.",
         date: "1-12-2026",
       },
     ],
@@ -67,8 +69,7 @@ export const initialCourses = [
     title: "Digital Logic Design",
     instructor: "Dr. Sameh",
     department: "Computer Science",
-    description:
-      "Focuses on Boolean algebra, logic gates, logic circuits.",
+    description: "Focuses on Boolean algebra, logic gates, logic circuits.",
     image:
       "https://images.unsplash.com/photo-1518770660439-4636190af475?w=600&q=80",
     reviews: [],
